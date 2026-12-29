@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>もしもバンドガチャ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23fff'/%3E%3Cpath d='M1 16a15 15 0 0 1 30 0z' fill='%23ff4f8b'/%3E%3Cpath d='M1 14h30v4H1z' fill='%2317120f'/%3E%3C/svg%3E">
 
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="バンドガチャ">
+<meta name="theme-color" content="#ffd91a">
 <meta name="description" content="お題を3つ引くと、架空のバンドが1組生まれて、解散するまでを見届けるガチャ。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="もしもバンドガチャ">
@@ -130,7 +135,7 @@ body.ur::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-g
 
 <style>
 #res{padding-top:64px;gap:22px}
-#res img{width:min(100%,440px);display:block;box-shadow:0 10px 0 #17120f;animation:slam .35s;aspect-ratio:4/5;background:#fff}
+#res img{width:min(100%,440px);display:block;margin-inline:auto;box-shadow:0 10px 0 #17120f;animation:slam .35s;aspect-ratio:4/5;background:#fff}
 #pc{text-align:center;text-wrap:balance;word-break:auto-phrase}#pc b{display:block;font:400 clamp(64px,22vw,110px)/1 var(--D)}#pc strong{display:block;font:400 24px/1.3 var(--D);margin-top:4px}#pc p{font-weight:900;font-size:17px;margin-top:6px}
 #tiers{width:100%;margin:0;padding:0;list-style:none;display:grid;gap:6px}#tiers li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;font-weight:700;background:#fff;color:#17120f;line-height:1.35}#tiers b{font:400 20px/1 var(--D)}#tiers small{font-size:14px;text-align:right}
 #tiers .me{background:#17120f;color:#ffd91a;padding-block:16px;transform:scale(1.03)}
@@ -768,9 +773,12 @@ function count(a,b,me){const s=performance.now(),el=$('fn');if(calm){el.textCont
 /* ---------- 結果と共有 ---------- */
 const url=B=>(SITE.startsWith('http')?SITE:'')+'#b-'+B.seed;
 const msg=B=>`『${B.name}』が解散しました。\n\n${B.genre}／${B.n}人組／活動${B.yrs}年／最高${fmt(B.top)}人\n評価：${B.gr.r}「${B.gr.l}」（${B.zero?`約${Math.round(1/ZP)}組に1組`:pctS(B.pct)}）\n${luck(B)?luck(B)+'\n':''}解散理由：${B.why}\n\n#もしもバンドガチャ`;
-function lines(c,t,w){let L=wrap(c,t,w);if(L.length>1)for(let x=w*.96;x>w*.4;x*=.96){const M=wrap(c,t,x);if(M.length>L.length)break;L=M}return L}
+function lines(c,t,w){let L=wrap(c,t,w);if(L.length>1)for(let x=w*.96;x>Math.max(w*.4,wrap.m);x*=.96){const M=wrap(c,t,x);if(M.length>L.length)break;L=M}return L}
 function wrap(c,t,w){
- const seg=self.Intl?.Segmenter?[...new Intl.Segmenter('ja',{granularity:'word'}).segment(t)].map(s=>s.segment):[...t],o=[''];
+ const seg0=self.Intl?.Segmenter?[...new Intl.Segmenter('ja',{granularity:'word'}).segment(t)].map(s=>s.segment):[...t],seg=[],o=[''];
+ /* 助詞や送りがなで行が始まらないよう、前の語につなげる */
+ for(const g of seg0)seg.length&&/^[ぁ-んー]{1,2}$/.test(g)&&!/[、。]$/.test(seg.at(-1))&&seg.at(-1).length<9?seg[seg.length-1]+=g:seg.push(g);
+ wrap.m=Math.max(...seg.map(g=>c.measureText(g).width));if(wrap.m>w)wrap.m=w;
  for(const g of seg){if(c.measureText(o.at(-1)+g).width<=w){o[o.length-1]+=g;continue}
   if(/^[、。）」』！？ー]/.test(g)){o[o.length-1]+=g;continue}
   if(c.measureText(g).width<=w){if(o.at(-1))o.push(g);else o[0]=g;continue}
